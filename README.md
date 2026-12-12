@@ -4,6 +4,15 @@
 
 [Open the workbench](https://rpate2000.github.io/record-date-forensics/) · Or open `index.html` locally, without a server or network connection.
 
+
+## Technical skills demonstrated
+
+| Skill | Working evidence |
+| --- | --- |
+| Bitemporal corporate-action controls | [SQLite audit view](audit.sql) and knowledge cutoffs |
+| Reproducible Python and SQL parity | [Generator and allocator](build.py), [test suite](test_audit.py) |
+| Case investigation and dashboard UX | [Interactive evidence docket](index.html) and CSV export |
+
 ## The finding
 
 In synthetic event **CA-101**, noon review identifies **171 affected books**. Increases total **$2,282.06**, reductions total **$1,818.08**, and the signed net is only **+$463.98**. Using the signed net as the investigation threshold would conceal **$4,100.14** in book-level change. Review and approve directional adjustments separately, then reconcile the total to custody evidence.
