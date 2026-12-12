@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive audit of record-date positions and corporate-action entitlement corrections using synthetic data.">
+<title>Record Date Forensics | Entitlement Review Docket</title>
+<link rel="stylesheet" href="docket.css">
+<script defer src="evidence.js"></script><script defer src="docket.js"></script></head>
+<body>
+<a class="skip" href="#main">Skip to audit workbench</a>
+<header class="mast">
+<div class="mast-top"><span>CORPORATE ACTIONS / CONTROL EVIDENCE</span><span>VOL. 01 · SYNTHETIC</span></div>
+<div class="cover">
+<div><p class="overline">AN OPERATIONS CASEBOOK</p><h1>Record Date<br><em>Forensics.</em></h1><p class="intro">The position was corrected after the first allocation. Who needs an adjustment, and what evidence supports it?</p></div>
+<svg class="cover-art" viewBox="0 0 390 240" role="img" aria-label="Versioned record sheets overlaid at the same record date">
+<defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#c2a78e" stroke-opacity=".55"/></pattern></defs>
+<rect x="15" y="15" width="360" height="210" fill="url(#grid)"/>
+<g transform="translate(63 31) rotate(-6 95 85)"><rect width="155" height="168" rx="2" fill="#e0c8ad" stroke="#674836" stroke-width="2"/><text x="15" y="31">08:00  ALLOCATION</text><path d="M15 44H140 M15 76H140 M15 107H140 M15 136H140" stroke="#7c5844" stroke-width="1.2"/></g>
+<g transform="translate(179 56) rotate(6 80 80)"><rect width="155" height="153" rx="2" fill="#fff5e5" stroke="#674836" stroke-width="2"/><text x="15" y="31">12:00  RECHECK</text><path d="M15 44H140 M15 76H140 M15 107H140 M15 136H140" stroke="#7c5844" stroke-width="1.2"/><circle cx="107" cy="95" r="34" fill="none" stroke="#994228" stroke-width="2"/><path d="M94 95l9 9 18-19" stroke="#994228" fill="none" stroke-width="3"/></g>
+</svg></div>
+<div class="mast-foot"><span id="coverage">Loading synthetic coverage…</span><a href="#methods">Control rules ↓</a></div>
+</header>
+<main id="main"><div class="workbench">
+<aside class="index" aria-labelledby="index-label">
+<p class="overline">01 / CASE INDEX</p><h2 id="index-label">Select an event</h2>
+<label for="filter">Distribution type</label><select id="filter"><option value="all">All distributions</option><option value="cash">Cash</option><option value="stock">Stock</option></select>
+<label for="event">Record-date event</label><select id="event"></select>
+<p class="side-note">Cash amounts are in fictional USD. Stock amounts are in whole shares. The two never share an aggregate.</p>
+<p class="side-note">A case file contains a fixed witness and up to seven affected books ordered by absolute adjustment.</p>
+</aside>
+<article class="docket" aria-labelledby="case-title">
+<div class="case-strip"><p class="overline" id="case-id">02 / CASE FILE</p><span class="pill" id="kind">Distribution</span></div>
+<h2 id="case-title" aria-live="polite">Loading case…</h2><p id="record"></p>
+<div class="comparison">
+<div><p class="overline">08:00 · INITIAL ALLOCATION</p><strong id="initial"></strong></div>
+<div class="corrected"><p class="overline">12:00 · CORRECTED LIABILITY</p><strong id="corrected"></strong></div>
+</div>
+<div class="netrow"><div><span>Net correction</span><strong id="net"></strong></div><div><span>Gross book changes</span><strong id="gross"></strong></div><div><span>Affected books</span><strong id="affected"></strong></div></div>
+<p class="finding" id="finding"></p>
+<div class="case-sub"><div><p class="overline">03 / POSITION WITNESS</p><h3>Inspect a book</h3></div><button type="button" id="export">Download exhibit CSV</button></div>
+<label for="book">Sampled book</label><select id="book"></select>
+<p id="book-change" class="book-change" aria-live="polite"></p>
+<div class="table-wrap"><table><caption>Position version evidence · sorted by knowledge time</caption><thead><tr><th scope="col">Version</th><th scope="col">Effective day</th><th scope="col">Known at</th><th scope="col">Position</th><th scope="col">Decision</th></tr></thead><tbody id="history"></tbody></table></div>
+<p class="side-note" id="remainder"></p>
+</article></div>
+<section id="methods" class="methods"><p class="overline">04 / OPERATING PROCEDURE</p><h2>What can be released?</h2>
+<ol><li><strong>Freeze the eligibility date.</strong> Drop rows effective after record day before ranking versions.</li><li><strong>Keep both snapshots.</strong> Rebuild original and corrected views from only the versions known at each checkpoint. Never rewrite what was known then.</li><li><strong>Review gross movements.</strong> Keep increases and decreases separate by book. A modest signed net does not justify ignoring offsetting adjustments.</li><li><strong>Approve and reconcile.</strong> Require linked evidence and independent approval before posting any book-level correction. Route deferred records to the next review and reconcile to independent custody evidence.</li></ol>
+<p id="source" class="side-note"></p>
+<p class="side-note">Simplified synthetic model. It does not model trade-date entitlements, market claims, withholding tax, reversal fees or cash-in-lieu.</p>
+</section></main><noscript>This workbench needs JavaScript. Run build.py for the reproducible evidence.</noscript>
+</body></html>
