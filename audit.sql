@@ -1,6 +1,6 @@
 /* Independent set-based snapshot; same business rule, no Python outputs used. */
 WITH cutoffs AS (
-  SELECT 480 AS kt UNION ALL SELECT 720
+  SELECT 480 AS kt UNION SELECT :as_of
 ), ranked AS (
   SELECT pv.*, kt,
     row_number() OVER (
@@ -19,9 +19,9 @@ WITH cutoffs AS (
 ), paired AS (
   SELECT book,
     max(CASE WHEN kt=480 THEN amount END) initial,
-    max(CASE WHEN kt=720 THEN amount END) corrected,
+    max(CASE WHEN kt=:as_of THEN amount END) corrected,
     max(CASE WHEN kt=480 THEN remainder END) initial_rem,
-    max(CASE WHEN kt=720 THEN remainder END) corrected_rem
+    max(CASE WHEN kt=:as_of THEN remainder END) corrected_rem
   FROM snapshots GROUP BY book
 )
 SELECT sum(initial), sum(corrected), sum(max(corrected-initial, 0)),

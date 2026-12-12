@@ -20,7 +20,23 @@ with sync_playwright() as pw:
         assert page.locator("#history tr").count()==4
         assert page.get_by_text("Future effective · excluded").is_visible()
         assert page.get_by_text("Arrived after 12:00 · deferred").is_visible()
+        page.locator("#checkpoint").select_option("480")
+        assert page.locator("#gross").inner_text()=="$0.00"
+        assert page.locator("#book option").count()==1
+        page.locator("#checkpoint").select_option("960")
+        assert page.locator("#checkpoint-name").inner_text().startswith("16:00")
+        assert "100 → 95 shares" in page.locator("#book-change").inner_text()
+        assert page.get_by_text("Used at 16:00").is_visible()
+        assert page.get_by_text("Future effective · excluded").is_visible()
+        with page.expect_download() as later_download:
+            page.locator("#export").click()
+        with Path(later_download.value.path()).open(newline="") as file:
+            late_rows=list(csv.DictReader(file))
+        assert late_rows[-1]["used_1600"]=="1" and late_rows[-1]["corrected_amount"]=="2090"
         page.locator("#filter").select_option("stock")
+        assert page.locator("#checkpoint").input_value()=="960"
+        assert "100 → 95 shares" in page.locator("#book-change").inner_text()
+        page.locator("#checkpoint").select_option("720")
         assert page.locator("#event option").count()==12
         assert page.locator("#case-id").inner_text().endswith("CA-103")
         assert page.locator("#book-change").inner_text().endswith("(+18 sh.).")
@@ -43,4 +59,4 @@ with sync_playwright() as pw:
             page.screenshot(path="/tmp/record-date-forensics.png")
         page.close()
     browser.close()
-print("Browser verified at 360, 768 and 1440 px: witness, stock filter, CSV, overflow and console.")
+print("Browser verified at 360, 768 and 1440 px: checkpoint, witness, stock filter, CSV, overflow and console.")

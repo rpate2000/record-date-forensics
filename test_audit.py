@@ -42,7 +42,7 @@ class RecordDateTests(unittest.TestCase):
         self.assertEqual(self.conn.execute("SELECT count(*) FROM event").fetchone()[0],36)
         query=(HERE / "audit.sql").read_text()
         for e in self.data["aggregate"]:
-            self.assertEqual(self.conn.execute(query,{"id":e["id"]}).fetchone(),
+            self.assertEqual(self.conn.execute(query,{"id":e["id"], "as_of":720}).fetchone(),
               tuple(e[k] for k in ("base","revision","positive","negative","amended","remainderBase","remainderRevision")))
 
     def test_scale_and_source_hash(self):
@@ -58,7 +58,16 @@ class RecordDateTests(unittest.TestCase):
 
     def test_shipped_evidence_matches_fresh_build(self):
         js=(HERE/"evidence.js").read_text()
-        self.assertEqual(json.loads(js.rstrip().removeprefix("window.RECORD_DATE_EVIDENCE=").removesuffix(";")),self.data)
+        self.assertEqual(json.loads(js.rstrip().removeprefix("window.RECORD_DATE_EVIDENCE=").removesuffix(";")),json.loads(json.dumps(self.data)))
+
+    def test_checkpoint_baseline_and_late_arrival(self):
+        cash = self.data["aggregate"][0]
+        first = cash["checkpoints"][480]
+        self.assertEqual((first["revision"], first["positive"], first["negative"], first["amended"]),
+                         (cash["base"], 0, 0, 0))
+        self.assertEqual(cash["checkpoints"][960]["sample"][0]["q1"],95)
+        self.assertEqual(cash["checkpoints"][960]["sample"][0]["delta"],-110)
+        self.assertGreater(cash["deferred"], cash["checkpoints"][960]["deferred"])
 
     def test_cash_and_stock_witness_cases(self):
         cash,_,stock=self.data["aggregate"][:3]

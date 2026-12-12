@@ -30,9 +30,10 @@
 <article class="docket" aria-labelledby="case-title">
 <div class="case-strip"><p class="overline" id="case-id">02 / CASE FILE</p><span class="pill" id="kind">Distribution</span></div>
 <h2 id="case-title" aria-live="polite">Loading case…</h2><p id="record"></p>
-<div class="comparison">
+<div class="asof"><label for="checkpoint">Compare with the 08:00 allocation</label><select id="checkpoint"><option value="480">08:00 · Same baseline</option><option value="600">10:00 · Mid-morning review</option><option value="720" selected>12:00 · Noon review</option><option value="840">14:00 · Afternoon review</option><option value="960">16:00 · Late-arrival review</option><option value="1080">18:00 · Close review</option></select></div>
+<div class="comparison" aria-live="polite" aria-atomic="true">
 <div><p class="overline">08:00 · INITIAL ALLOCATION</p><strong id="initial"></strong></div>
-<div class="corrected"><p class="overline">12:00 · CORRECTED LIABILITY</p><strong id="corrected"></strong></div>
+<div class="corrected"><p class="overline" id="checkpoint-name">12:00 · CORRECTED LIABILITY</p><strong id="corrected"></strong></div>
 </div>
 <div class="netrow"><div><span>Net correction</span><strong id="net"></strong></div><div><span>Gross book changes</span><strong id="gross"></strong></div><div><span>Affected books</span><strong id="affected"></strong></div></div>
 <p class="finding" id="finding"></p>

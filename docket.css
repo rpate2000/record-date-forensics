@@ -11,3 +11,4 @@
 
 /* Chalk-paper audit edition: pale violet receipts and a distinct correction stamp. */
 .pill{background:#faeef0}.corrected .overline{color:#81302d}.cover-art text{font-weight:800}.stamp-ring,.stamp-check{stroke:var(--mark)}
+.asof{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.asof label{margin:0}.asof select{max-width:100%}

@@ -13,6 +13,10 @@
 | Reproducible Python and SQL parity | [Generator and allocator](build.py), [test suite](test_audit.py) |
 | Case investigation and dashboard UX | [Interactive evidence docket](index.html) and CSV export |
 
+## Live checkpoint comparison
+
+Keep the initial 08:00 allocation fixed and move the review checkpoint from 08:00 to 18:00. The liability, gross/net correction, deferred count, witness list, and downloadable evidence update together. For CA-101/B00001, move from noon to 16:00 to see the delayed 95-share version become eligible while the future-effective version stays excluded.
+
 ## The finding
 
 In synthetic event **CA-101**, noon review identifies **171 affected books**. Increases total **$2,282.06**, reductions total **$1,818.08**, and the signed net is only **+$463.98**. Using the signed net as the investigation threshold would conceal **$4,100.14** in book-level change. Review and approve directional adjustments separately, then reconcile the total to custody evidence.
@@ -43,4 +47,4 @@ python3 build.py --db /tmp/record-date-forensics.sqlite
 python3 -m unittest -v test_audit.py
 ```
 
-The first command regenerates the compact browser exhibit and the complete optional SQLite data, and cross-checks every event using `audit.sql`. Without `--db`, the build regenerates only `evidence.js`. The dashboard ships aggregate evidence plus one fixed witness and up to seven high-impact witness books per event; use the generated SQLite database to audit the complete version history.
+The first command regenerates the compact browser exhibit and the complete optional SQLite data, and cross-checks every event and checkpoint using `audit.sql`. Without `--db`, the build regenerates only `evidence.js`. The dashboard ships aggregate evidence plus one fixed witness and up to seven high-impact witness books per event; use the generated SQLite database to audit the complete version history.

@@ -10,6 +10,7 @@ import sqlite3
 
 EVENTS = 36
 BOOKS = 8_000
+CHECKPOINTS = (480, 600, 720, 840, 960, 1080)
 SEED = 193817
 ROOT = Path(__file__).resolve().parent
 NAMES = ("North Beck", "Red Ledger", "Briar Works", "Far Shoal", "Cinder Hill", "Clay Exchange")
@@ -95,30 +96,35 @@ def build(db=None, sql_path=ROOT / "audit.sql"):
         output["positions"] += len(batch)
         if db:
             db.executemany("INSERT INTO position_version VALUES (?,?,?,?,?,?)", batch)
-        evidence = []
-        totals = Counter(base=0, revision=0, positive=0, negative=0, amended=0, remainderBase=0, remainderRevision=0,
-                         excludedFuture=0, deferred=0)
-        for key, ledger in versions.items():
-            initial, final = snapshot(ledger, 480), snapshot(ledger, 720)
-            before, r0 = entitlement(initial[5], kind, rate, den)
-            after, r1 = entitlement(final[5], kind, rate, den)
-            delta = after - before
-            totals.update(base=before, revision=after, positive=max(0, delta), negative=max(0, -delta),
-                          amended=int(delta != 0), remainderBase=r0, remainderRevision=r1,
-                          excludedFuture=int(any(r[2] > 0 and r[3] <= 720 for r in ledger)),
-                          deferred=int(any(r[2] <= 0 and r[3] > 720 for r in ledger)))
-            if delta or key == "B00001":
-                evidence.append(dict(book=key, q0=initial[5], q1=final[5], a0=before, a1=after, delta=delta, r0=r0, r1=r1,
-                                     versions=[[r[2],r[3],r[4],r[5]] for r in ledger]))
-        if db:
-            measured = db.execute(sql_path.read_text(), {"id": eid}).fetchone()
-            fields = ("base", "revision", "positive", "negative", "amended", "remainderBase", "remainderRevision")
-            expected = tuple(totals[k] for k in fields)
-            if expected != measured:
-                raise ValueError(f"SQL mismatch {eid}: {expected} != {measured}")
-        sample = evidence[:1] + sorted(evidence[1:], key=lambda r: (-abs(r["delta"]), r["book"]))[:7]
+        snapshots = {}
+        for as_of in CHECKPOINTS:
+            evidence = []
+            totals = Counter(base=0, revision=0, positive=0, negative=0, amended=0, remainderBase=0, remainderRevision=0,
+                             excludedFuture=0, deferred=0)
+            for key, ledger in versions.items():
+                initial, final = snapshot(ledger, 480), snapshot(ledger, as_of)
+                before, r0 = entitlement(initial[5], kind, rate, den)
+                after, r1 = entitlement(final[5], kind, rate, den)
+                delta = after - before
+                totals.update(base=before, revision=after, positive=max(0, delta), negative=max(0, -delta),
+                              amended=int(delta != 0), remainderBase=r0, remainderRevision=r1,
+                              excludedFuture=int(any(r[2] > 0 and r[3] <= as_of for r in ledger)),
+                              deferred=int(any(r[2] <= 0 and r[3] > as_of for r in ledger)))
+                if delta or key == "B00001":
+                    evidence.append(dict(book=key, q0=initial[5], q1=final[5], a0=before, a1=after, delta=delta, r0=r0, r1=r1,
+                                         versions=[[r[2],r[3],r[4],r[5]] for r in ledger]))
+            if db:
+                measured = db.execute(sql_path.read_text(), {"id": eid, "as_of": as_of}).fetchone()
+                fields = ("base", "revision", "positive", "negative", "amended", "remainderBase", "remainderRevision")
+                expected = tuple(totals[k] for k in fields)
+                if expected != measured:
+                    raise ValueError(f"SQL mismatch {eid} @ {as_of}: {expected} != {measured}")
+            sample = evidence[:1] + sorted(evidence[1:], key=lambda r: (-abs(r["delta"]), r["book"]))[:7]
+            snapshots[as_of] = dict(**dict(totals), sample=sample)
+        # Keep the original noon snapshot as the default view. Do not duplicate its witness data.
+        noon = snapshots.pop(720)
         output["aggregate"].append(dict(id=eid, issuer=issuer, kind=kind, rate=rate, denominator=den, date=event_date,
-                                       books=BOOKS, raw=len(batch), **dict(totals), sample=sample))
+                                       books=BOOKS, raw=len(batch), **noon, checkpoints=snapshots))
     output["source_hash"] = digest.hexdigest()
     if db:
         db.commit()
